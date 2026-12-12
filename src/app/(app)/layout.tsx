@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/auth";
+import { isUsingMockDb } from "@/lib/prisma";
 import { AppShell } from "@/components/AppShell";
 
 export default async function AuthenticatedLayout({
@@ -11,5 +12,5 @@ export default async function AuthenticatedLayout({
   if (!user) {
     redirect("/login");
   }
-  return <AppShell>{children}</AppShell>;
+  return <AppShell demoMode={isUsingMockDb()}>{children}</AppShell>;
 }

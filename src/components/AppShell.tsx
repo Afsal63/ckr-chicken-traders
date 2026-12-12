@@ -27,7 +27,13 @@ import { useApp } from "@/components/AppContext";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  children,
+  demoMode = false,
+}: {
+  children: React.ReactNode;
+  demoMode?: boolean;
+}) {
   const { user, lang, setLang, t, isOnline, pendingQueue, isSyncing, triggerSync } =
     useApp();
   const pathname = usePathname();
@@ -146,6 +152,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex items-center gap-2 flex-wrap justify-end">
+            {demoMode && (
+              <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                Demo Mode (No DB)
+              </span>
+            )}
             {/* Offline/Online & Pending Sync Indicator */}
             <div
               role="status"

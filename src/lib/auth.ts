@@ -1,5 +1,5 @@
 import { SignJWT, jwtVerify } from "jose";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import type { RoleName } from "@prisma/client";
@@ -52,10 +52,16 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
 export async function setSessionCookie(payload: SessionPayload): Promise<void> {
   const token = await signSessionToken(payload);
   const cookieStore = await cookies();
+  const headerStore = await headers();
+  const isHttps =
+    headerStore.get("x-forwarded-proto") === "https" ||
+    Boolean(headerStore.get("origin")?.startsWith("https://")) ||
+    Boolean(headerStore.get("referer")?.startsWith("https://"));
+
   cookieStore.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure: process.env.NODE_ENV === "production" && isHttps,
     path: "/",
     maxAge: 60 * 60 * 24 * 30,
   });

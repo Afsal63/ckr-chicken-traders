@@ -16,15 +16,14 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitLogin = async (u: string, p: string) => {
     setError("");
     setLoading(true);
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password }),
+        body: JSON.stringify({ username: u, password: p }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -40,9 +39,15 @@ export default function LoginPage() {
     }
   };
 
-  const quickFill = (u: string, p: string) => {
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitLogin(username, password);
+  };
+
+  const quickLogin = async (u: string, p: string) => {
     setUsername(u);
     setPassword(p);
+    await submitLogin(u, p);
   };
 
   return (
@@ -131,14 +136,15 @@ export default function LoginPage() {
 
             <div className="mt-5 pt-4 border-t border-slate-100 space-y-2">
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                Quick Demo Accounts
+                Quick Demo Accounts (1-Click Sign In)
               </p>
               <div className="grid grid-cols-2 gap-2">
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => quickFill("admin", "admin123")}
+                  disabled={loading}
+                  onClick={() => quickLogin("admin", "admin123")}
                 >
                   Owner (Admin)
                 </Button>
@@ -146,7 +152,8 @@ export default function LoginPage() {
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => quickFill("staff", "staff123")}
+                  disabled={loading}
+                  onClick={() => quickLogin("staff", "staff123")}
                 >
                   Counter Staff
                 </Button>
